@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef } from "react";
 import type { LearningPath, ProjectItem, ResearchPaper } from "../types/portfolio";

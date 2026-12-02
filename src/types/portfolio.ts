@@ -1,4 +1,4 @@
-﻿export type RoleKey = "pm" | "web" | "ai" | "res" | "swe";
+export type RoleKey = "pm" | "web" | "ai" | "res" | "swe";
 export type LearningStepStatus = "completed" | "current" | "upcoming";
 
 export interface ThemeConfig {

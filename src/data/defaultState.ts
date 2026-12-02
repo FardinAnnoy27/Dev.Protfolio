@@ -1,4 +1,4 @@
-﻿import type { AppState } from "../types/portfolio";
+import type { AppState } from "../types/portfolio";
 
 export const DEFAULT_STATE: AppState = {
     "header":  {
@@ -23,14 +23,14 @@ export const DEFAULT_STATE: AppState = {
                                ]
                },
     "hero":  {
-                 "status":  "ORCHESTRATING TEAMS Â· SHIPPING WEB APPS Â· AI SYSTEMS Â· APPLIED RESEARCH",
+                 "status":  "ORCHESTRATING TEAMS · SHIPPING WEB APPS · AI SYSTEMS · APPLIED RESEARCH",
                  "ctas":  [
                               {
-                                  "label":  "EXPLORE SELECTED WORK â†—",
+                                  "label":  "EXPLORE SELECTED WORK ↗",
                                   "url":  "#projects"
                               },
                               {
-                                  "label":  "START A CONVERSATION â†—",
+                                  "label":  "START A CONVERSATION ↗",
                                   "url":  "#contact"
                               }
                           ],
@@ -42,7 +42,7 @@ export const DEFAULT_STATE: AppState = {
                                    "label":  "Disciplines"
                                },
                                {
-                                   "value":  "360Â°",
+                                   "value":  "360°",
                                    "label":  "Product thinking"
                                },
                                {
@@ -56,7 +56,7 @@ export const DEFAULT_STATE: AppState = {
                               "location":  "Dhaka, Bangladesh",
                               "status":  "AVAILABLE FOR COLLABORATION",
                               "signature":  "Fardin",
-                              "focus":  "Applied AI Â· Web systems Â· Research",
+                              "focus":  "Applied AI · Web systems · Research",
                               "idCode":  "FRD-026",
                               "frontText":  "VERIFIED PASS",
                               "backText":  "BUILDER PROFILE",
@@ -190,7 +190,7 @@ export const DEFAULT_STATE: AppState = {
                ],
     "projects":  [
                      {
-                         "title":  "Scholar â€” AI Research Workspace",
+                         "title":  "Scholar — AI Research Workspace",
                          "category":  "AI Engineering",
                          "discipline":  "ai",
                          "tone":  "ai",
@@ -273,7 +273,7 @@ export const DEFAULT_STATE: AppState = {
                ],
     "experience":  [
                        {
-                           "date":  "2025 â€” PRESENT",
+                           "date":  "2025 — PRESENT",
                            "role":  "Project \u0026 Product Engineering",
                            "company":  "Independent / Project-Based",
                            "description":  "Coordinating multidisciplinary digital product work from concept through implementation.",
@@ -284,7 +284,7 @@ export const DEFAULT_STATE: AppState = {
                                           ]
                        },
                        {
-                           "date":  "2024 â€” PRESENT",
+                           "date":  "2024 — PRESENT",
                            "role":  "Software \u0026 AI Engineering",
                            "company":  "Independent Research \u0026 Development",
                            "description":  "Building practical web software and exploring applied AI systems.",
@@ -295,7 +295,7 @@ export const DEFAULT_STATE: AppState = {
                                           ]
                        },
                        {
-                           "date":  "2024 â€” PRESENT",
+                           "date":  "2024 — PRESENT",
                            "role":  "Computational Research",
                            "company":  "Independent Research",
                            "description":  "Developing reproducible research workflows across machine learning and computational biology.",
@@ -391,7 +391,7 @@ export const DEFAULT_STATE: AppState = {
                 },
     "footer":  {
                    "headline":  "Make the complex clear. Make the useful real.",
-                   "bio":  "Project leadership, web product engineering, applied AI and research â€” connected by a bias toward clear thinking and thoughtful execution.",
+                   "bio":  "Project leadership, web product engineering, applied AI and research — connected by a bias toward clear thinking and thoughtful execution.",
                    "pill":  "MULTIDISCIPLINARY BY DESIGN",
                    "copyright":  "BUILT WITH INTENTION",
                    "socials":  [

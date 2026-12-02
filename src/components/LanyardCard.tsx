@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /* eslint-disable @next/next/no-img-element -- avatar URLs may be user-uploaded data URLs from the CMS. */
 import { useEffect, useRef, useState } from "react";

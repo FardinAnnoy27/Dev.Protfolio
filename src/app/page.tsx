@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 /* eslint-disable @next/next/no-location-assign-relative-destination -- required popup-blocked fallback. */
 import { useEffect, useState } from "react";
@@ -8,6 +8,15 @@ import DEFAULT_STATE from "../data/defaultState";
 import type { AppState } from "../types/portfolio";
 
 const STORAGE_KEY = "fardin_portfolio_cms_v32";
+const LEGACY_TEXT_REPLACEMENTS: Array<[string, string]> = [
+  [String.fromCharCode(0xe2, 0x20ac, 0x201d), "—"], [String.fromCharCode(0xe2, 0x20ac, 0x2013), "–"],
+  [String.fromCharCode(0xe2, 0x2020, 0x2014), "↗"], [String.fromCharCode(0xe2, 0x0153, 0x2022), "✕"],
+  [String.fromCharCode(0xe2, 0x0153, 0x201c), "✓"], [String.fromCharCode(0xe2, 0x20ac, 0x2122), "’"],
+  [String.fromCharCode(0xe2, 0x20ac, 0x0153), "“"], [String.fromCharCode(0xe2, 0x20ac, 0x00a6), "…"],
+  [String.fromCharCode(0xc2, 0x00b7), "·"], [String.fromCharCode(0xc2, 0x00b0), "°"],
+  [String.fromCharCode(0xe2, 0x20ac), "”"],
+];
+function cleanLegacyText(value: string): string { return LEGACY_TEXT_REPLACEMENTS.reduce((text, [bad, good]) => text.split(bad).join(good), value); }
 
 function clone<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T; }
 
@@ -34,7 +43,7 @@ export default function Home() {
     const timer = window.setTimeout(() => {
       try {
         const saved = window.localStorage.getItem(STORAGE_KEY);
-        if (saved) setAppState(sanitizeState(JSON.parse(saved)));
+        if (saved) setAppState(sanitizeState(JSON.parse(cleanLegacyText(saved))));
       } catch {
         setAppState(clone(DEFAULT_STATE));
       } finally { setHydrated(true); }
@@ -46,7 +55,7 @@ export default function Home() {
     const syncFromBrowser = () => {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        try { setAppState(sanitizeState(JSON.parse(saved))); } catch { /* retain current state */ }
+        try { setAppState(sanitizeState(JSON.parse(cleanLegacyText(saved)))); } catch { /* retain current state */ }
       }
     };
     window.addEventListener("storage", syncFromBrowser);
