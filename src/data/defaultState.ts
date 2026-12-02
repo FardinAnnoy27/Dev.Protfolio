@@ -412,7 +412,7 @@ export const DEFAULT_STATE: AppState = {
                                    },
                                    {
                                        "label":  "Email",
-                                       "url":  "fardinannoy27@gmail.com",
+                                       "url":  "mailto:fardinannoy27@gmail.com",
                                        "icon":  "mail"
                                    }
                                ]

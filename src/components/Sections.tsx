@@ -11,6 +11,12 @@ interface SectionsProps { appState?: AppState; onChangeState?: (next: AppState) 
 type Selected = { item: ProjectItem | ResearchPaper | LearningPath; kind: "project" | "research" | "learning" } | null;
 type DetailItem = ProjectItem | ResearchPaper | LearningPath;
 
+function normalizeLink(url: string): string {
+  const value = url.trim();
+  if (/^(mailto:|https?:)/i.test(value) || value.startsWith("#") || value.startsWith("/")) return value;
+  return value.includes("@") ? "mailto:" + value : "https://" + value;
+}
+
 export default function Sections({ appState = DEFAULT_STATE, onChangeState }: SectionsProps) {
   const [selected, setSelected] = useState<Selected>(null);
   const [contactSent, setContactSent] = useState(false);
@@ -43,7 +49,7 @@ export default function Sections({ appState = DEFAULT_STATE, onChangeState }: Se
       <BlueprintDivider left="CONTACT / 07" right="INITIATE // 07" roles={appState.roles} />
       <section className="section" id="contact"><div className="wrap contact-grid"><div className="section-head"><div className="eyebrow">{"// INITIATE CONTACT"}</div><h2>{appState.contact.headline || "Have a useful problem?"}</h2><p>Tell me what you&apos;re building and where you want a thoughtful technical partner.</p><div className="contact-details"><p className="mono">{appState.contact.email}</p><p className="mono">{appState.contact.location} · {appState.contact.responseSla}</p><div className="choice-row">{appState.contact.inquiryOptions.map((option) => <span key={option}>{option}</span>)}</div></div></div><form className="contact-form" onSubmit={submitContact}><div className="field"><label htmlFor="contact-name">NAME</label><input id="contact-name" name="name" type="text" required /></div><div className="field"><label htmlFor="contact-email">EMAIL</label><input id="contact-email" name="email" type="email" required /></div><fieldset className="field inquiry-field"><legend>INQUIRY TYPE</legend><div className="inquiry-toggle-row" role="radiogroup" aria-label="Inquiry type">{appState.contact.inquiryOptions.map((option) => <button type="button" role="radio" aria-checked={inquiryType === option} className="inquiry-toggle" key={option} onClick={() => setInquiryType(option)}>{option}</button>)}</div></fieldset><div className="field"><label htmlFor="contact-message">MESSAGE</label><textarea id="contact-message" name="message" required /></div>{contactSent && <div className="form-success" role="status">MESSAGE RECEIVED — I&apos;LL BE IN TOUCH.</div>}<button className="btn dark" type="submit">SEND MESSAGE ↗</button></form></div></section>
     </main>
-    <footer className="site-footer"><div className="wrap"><div className="footer-top"><div><span className="footer-pill">{appState.footer.pill}</span><h2 className="footer-title">{appState.footer.headline}</h2><p className="footer-bio">{appState.footer.bio}</p></div><div className="socials">{appState.footer.socials.map((social) => <a className="social-btn" href={social.url} key={social.label}>{social.label} ↗</a>)}</div></div><div className="footer-bottom"><span>{appState.footer.copyright}</span><span>FARDIN.DEV · UTC+6</span></div></div></footer>
+    <footer className="site-footer"><div className="wrap"><div className="footer-top"><div><span className="footer-pill">{appState.footer.pill}</span><h2 className="footer-title">{appState.footer.headline}</h2><p className="footer-bio">{appState.footer.bio}</p></div><div className="socials">{appState.footer.socials.map((social) => { const href = normalizeLink(social.url); return <a className="social-btn" href={href} key={social.label}>{social.label} ↗</a>; })}</div></div><div className="footer-bottom"><span>{appState.footer.copyright}</span><span>FARDIN.DEV · UTC+6</span></div></div></footer>
     <DetailModal item={selected?.item || null} kind={selected?.kind || null} onClose={() => setSelected(null)} />
   </>;
 }
