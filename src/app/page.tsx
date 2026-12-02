@@ -4,6 +4,7 @@
 import { useEffect, useState } from "react";
 import Navbar from "../components/Navbar";
 import Sections from "../components/Sections";
+import ScrollProgress from "../components/ScrollProgress";
 import DEFAULT_STATE from "../data/defaultState";
 import type { AppState } from "../types/portfolio";
 
@@ -105,6 +106,7 @@ export default function Home() {
   };
 
   return <>
+    <ScrollProgress />
     <Navbar header={appState.header} />
     <Sections appState={appState} onChangeState={handleStateChange} />
   </>;

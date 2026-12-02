@@ -30,6 +30,7 @@ export interface HeroConfig {
   ctas: Array<{ label: string; url: string }>;
   headline: string;
   bio: string;
+  cvUrl?: string;
   stats: Array<{ value: string; label: string }>;
   pass: IdCardConfig;
 }
