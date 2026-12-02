@@ -1,69 +1,107 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+﻿"use client";
+
+/* eslint-disable @next/next/no-location-assign-relative-destination -- required popup-blocked fallback. */
+import { useEffect, useState } from "react";
+import Navbar from "../components/Navbar";
+import Sections from "../components/Sections";
+import DEFAULT_STATE from "../data/defaultState";
+import type { AppState } from "../types/portfolio";
+
+const STORAGE_KEY = "fardin_portfolio_cms_v32";
+
+function clone<T>(value: T): T { return JSON.parse(JSON.stringify(value)) as T; }
+
+function sanitizeState(saved: unknown): AppState {
+  const next = { ...clone(DEFAULT_STATE), ...(saved && typeof saved === "object" ? saved : {}) } as AppState;
+  const seen = new Set<string>();
+  next.roles = (Array.isArray(next.roles) ? next.roles : DEFAULT_STATE.roles).map((role, index) => {
+    const base = String(role.key || "role");
+    let key = base;
+    let suffix = 1;
+    while (seen.has(key)) key = base + "-" + suffix++;
+    seen.add(key);
+    return { ...role, key: key || "role-" + Date.now() + "-" + index };
+  });
+  next.adminPassword = next.adminPassword || "admin123";
+  return next;
+}
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  const [appState, setAppState] = useState<AppState>(DEFAULT_STATE);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem(STORAGE_KEY);
+        if (saved) setAppState(sanitizeState(JSON.parse(saved)));
+      } catch {
+        setAppState(clone(DEFAULT_STATE));
+      } finally { setHydrated(true); }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    const syncFromBrowser = () => {
+      const saved = window.localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { setAppState(sanitizeState(JSON.parse(saved))); } catch { /* retain current state */ }
+      }
+    };
+    window.addEventListener("storage", syncFromBrowser);
+    window.addEventListener("focus", syncFromBrowser);
+    return () => { window.removeEventListener("storage", syncFromBrowser); window.removeEventListener("focus", syncFromBrowser); };
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    const root = document.documentElement;
+    root.style.setProperty("--bg-paper", appState.theme.paper);
+    root.style.setProperty("--paper", appState.theme.paper);
+    root.style.setProperty("--bg-card", appState.theme.card);
+    root.style.setProperty("--card", appState.theme.card);
+    root.style.setProperty("--bg-cream", appState.theme.cream);
+    root.style.setProperty("--cream", appState.theme.cream);
+    root.style.setProperty("--ink", appState.theme.ink);
+    root.style.setProperty("--accent-primary", appState.theme.accent);
+    root.style.setProperty("--accent", appState.theme.accent);
+    root.style.setProperty("--footer-bg", appState.theme.footerBg);
+    root.style.setProperty("--footer-text", appState.theme.footerText);
+    root.style.setProperty("--grid-line", "color-mix(in srgb, " + appState.theme.ink + " 4.5%, transparent)");
+    document.body.style.backgroundColor = appState.theme.paper;
+    document.body.style.color = appState.theme.ink;
+    root.classList.toggle("grid-background", appState.theme.grid);
+  }, [appState, hydrated]);
+
+  useEffect(() => {
+    const open = (event: KeyboardEvent) => {
+      if (event.altKey && event.shiftKey && event.key.toLowerCase() === "a") {
+        event.preventDefault();
+        const win = window.open("/admin", "_blank");
+        // The requested fallback is intentionally a hard navigation when popups are blocked.
+        if (!win) window.location.href = "/admin";
+      }
+    };
+    window.addEventListener("keydown", open);
+    return () => window.removeEventListener("keydown", open);
+  }, []);
+
+  const handleStateChange = (next: AppState) => {
+    setAppState(next);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    }
+  };
+
+  return <>
+    <Navbar header={appState.header} />
+    <Sections appState={appState} onChangeState={handleStateChange} />
+  </>;
 }
+
+
+
+
+
